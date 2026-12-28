@@ -298,6 +298,7 @@ with col1:
         plot_bgcolor="#1E1E1E",
         font_color="#FFFFFF"
     )
+    pie_fig.update_yaxes(autorange=True)
 
     st.plotly_chart(
         pie_fig,
@@ -391,6 +392,7 @@ if "Date" in filtered_df.columns:
             xaxis_title="Month",
             yaxis_title="Revenue"
         )
+        revenue_fig.update_yaxes(autorange=True)
 
         st.plotly_chart(
             revenue_fig,
@@ -443,6 +445,7 @@ if "Campaign_ID" in filtered_df.columns:
         yaxis={"categoryorder": "total ascending"},
         coloraxis_showscale=False
     )
+    top_fig.update_yaxes(autorange=True)
 
     st.plotly_chart(
         top_fig,

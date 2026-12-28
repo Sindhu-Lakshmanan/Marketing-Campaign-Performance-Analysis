@@ -223,9 +223,6 @@ st.info(
     **Business Implication:** This brand has a higher proportion of
     profitable campaigns compared with the other brands.
 
-    **Recommendation:** Investigate the campaign strategies, channels
-    and customer segments contributing to this performance before
-    increasing its marketing investment.
     """
 )
 
@@ -263,8 +260,6 @@ st.info(
     **Business Implication:** This campaign type has a higher
     proportion of profitable campaigns.
 
-    **Recommendation:** Examine its acquisition cost, target audience
-    and revenue generation to identify the factors behind its performance.
     """
 )
 
@@ -302,8 +297,6 @@ st.info(
     **Business Implication:** This channel has a higher proportion
     of profitable campaigns.
 
-    **Recommendation:** Study the audience engagement and campaign
-    costs associated with this channel before making budget decisions.
     """
 )
 
@@ -345,8 +338,7 @@ st.info(
     **Business Implication:** Campaigns targeting this segment
     have a higher proportion of profitable outcomes.
 
-    **Recommendation:** Analyse the preferences and response patterns
-    of this segment to improve future campaign targeting.
+    
     """
 )
 

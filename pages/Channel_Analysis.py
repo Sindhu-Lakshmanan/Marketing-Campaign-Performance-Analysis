@@ -1,21 +1,30 @@
-
 import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-# Page Configuration
+# ==========================================
+# PAGE CONFIGURATION
+# ==========================================
+
 st.set_page_config(
     page_title="Channel Analysis",
     page_icon="📢",
     layout="wide"
 )
 
-# Load Data
+# ==========================================
+# LOAD DATA
+# ==========================================
+
 df = pd.read_csv("df_all.csv")
 
-# Black and Gold Theme
+# ==========================================
+# BLACK AND GOLD THEME
+# ==========================================
+
 st.markdown("""
 <style>
+
 .stApp {
     background-color: #121212;
     color: #FFFFFF;
@@ -48,37 +57,140 @@ p, label {
 [data-testid="stMetricValue"] {
     color: #D4AF37 !important;
 }
+
 </style>
 """, unsafe_allow_html=True)
 
-# Title
-st.title("📢 Channel Performance Analysis")
-st.markdown("### Marketing Channel Effectiveness Overview")
 
-# Create Copy
+# ==========================================
+# TITLE
+# ==========================================
+
+st.title("📢 Channel Performance Analysis")
+
+st.markdown(
+    "### Marketing Channel Effectiveness Overview"
+)
+
+
+# ==========================================
+# SPLIT CHANNELS
+# ==========================================
+
 channel_df = df.copy()
 
-# Split Channels
 channel_df["Channel_Used"] = (
     channel_df["Channel_Used"]
     .fillna("")
     .str.split(",")
 )
 
-# Explode Channels
-channel_df = channel_df.explode("Channel_Used")
+channel_df = channel_df.explode(
+    "Channel_Used",
+    ignore_index=True
+)
 
-# Remove Extra Spaces
 channel_df["Channel_Used"] = (
     channel_df["Channel_Used"].str.strip()
 )
 
-# Remove Empty Channel Values
 channel_df = channel_df[
     channel_df["Channel_Used"] != ""
 ]
 
-# Channel Summary
+
+import numpy as np
+import plotly.graph_objects as go
+
+# Create the campaign type vs channel count table
+channel_data = pd.crosstab(
+    channel_df["Campaign_Type"],
+    channel_df["Channel_Used"]
+)
+
+# Original values for displaying inside cells
+raw_values = channel_data.values
+
+# Log transformation only for colour intensity
+log_values = np.log1p(raw_values)
+
+# Create annotations with contrasting text colours
+annotations = []
+
+for i in range(raw_values.shape[0]):
+    for j in range(raw_values.shape[1]):
+
+        value = raw_values[i, j]
+
+        text_color = (
+            "white"
+            if log_values[i, j] < log_values.max() * 0.45
+            else "#121212"
+        )
+
+        annotations.append(
+            dict(
+                x=channel_data.columns[j],
+                y=channel_data.index[i],
+                text=f"{value:,}",
+                showarrow=False,
+                font=dict(
+                    color=text_color,
+                    size=13,
+                    family="Arial"
+                )
+            )
+        )
+
+fig_heatmap = go.Figure(
+    data=go.Heatmap(
+        z=log_values,
+        x=channel_data.columns,
+        y=channel_data.index,
+        colorscale=[
+    [0, "#3A3A3A"],
+    [0.3, "#594719"],
+    [0.65, "#D4AF37"],
+    [1, "#FFF0A6"]],xgap=3,ygap=3,
+        customdata=raw_values,
+        colorbar=dict(
+            title="Log Count",
+            title_font=dict(color="#D4AF37"),
+            tickfont=dict(color="white")
+        ),
+        hovertemplate=(
+            "Campaign Type: %{y}<br>"
+            "Channel: %{x}<br>"
+            "Actual Count: %{customdata:,}"
+            "<extra></extra>"
+        )
+    )
+)
+
+fig_heatmap.update_layout(
+    title="Channel Distribution Across Campaign Types",
+    annotations=annotations,
+    paper_bgcolor="#121212",
+    plot_bgcolor="#121212",
+    font=dict(color="white"),
+    title_font=dict(color="#D4AF37", size=20),
+    height=600,
+    margin=dict(l=60, r=60, t=90, b=120),
+    xaxis=dict(
+        title="Marketing Channels",
+        tickangle=-45
+    ),
+    yaxis=dict(
+        title="Campaign Type"
+    )
+)
+
+st.plotly_chart(fig_heatmap, use_container_width=True)
+
+# ==========================================
+# CHANNEL SUMMARY
+# ==========================================
+
 channel_summary = (
     channel_df.groupby("Channel_Used")
     .agg(
@@ -93,7 +205,11 @@ channel_summary = (
     .reset_index()
 )
 
-# Additional Metrics
+
+# ==========================================
+# ADDITIONAL METRICS
+# ==========================================
+
 channel_summary["CTR (%)"] = (
     channel_summary["Clicks"] /
     channel_summary["Impressions"].replace(0, pd.NA) * 100
@@ -114,43 +230,60 @@ channel_summary["Revenue Contribution (%)"] = (
     channel_summary["Revenue"].sum() * 100
 )
 
-# Best Channel
+
+# ==========================================
+# BEST CHANNEL
+# ==========================================
+
 best_channel = channel_summary.loc[
     channel_summary["ROI"].idxmax()
 ]
 
-# KPI Section
+
+# ==========================================
+# KPI SECTION
+# ==========================================
+
 st.subheader("📊 Channel KPIs")
 
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
+
     st.metric(
         "Total Channels",
         channel_summary["Channel_Used"].nunique()
     )
 
 with col2:
+
     st.metric(
         "Highest Average ROI",
         f"{channel_summary['ROI'].max():,.2f}"
     )
 
 with col3:
+
     st.metric(
         "Total Channel Conversions",
         f"{channel_summary['Conversions'].sum():,.0f}"
     )
 
 with col4:
+
     st.metric(
         "Best Performing Channel",
         best_channel["Channel_Used"]
     )
 
+
 st.divider()
 
-# Colour Palette
+
+# ==========================================
+# COLOUR PALETTE
+# ==========================================
+
 gold_palette = [
     "#D4AF37",
     "#F2D58A",
@@ -160,14 +293,22 @@ gold_palette = [
     "#8C7853"
 ]
 
-# Revenue Analysis
+
+# ==========================================
+# REVENUE ANALYSIS
+# ==========================================
+
 st.subheader("💰 Revenue Analysis")
 
 col1, col2 = st.columns(2)
 
 with col1:
+
     fig1 = px.bar(
-        channel_summary.sort_values("Revenue", ascending=False),
+        channel_summary.sort_values(
+            "Revenue",
+            ascending=False
+        ),
         x="Channel_Used",
         y="Revenue",
         text_auto=".3s",
@@ -180,17 +321,23 @@ with col1:
         plot_bgcolor="#121212",
         paper_bgcolor="#121212",
         font_color="white",
-        title_font_color="#D4AF37"
+        title_font_color="#D4AF37",
+        xaxis_tickangle=-45
     )
 
-    st.plotly_chart(fig1, use_container_width=True)
+    st.plotly_chart(
+        fig1,
+        use_container_width=True
+    )
+
 
 with col2:
+
     fig2 = px.pie(
         channel_summary,
         names="Channel_Used",
         values="Revenue",
-        title="Revenue Contribution by Channel",
+        title="Revenue Share of Channel Averages",
         hole=0.5,
         color_discrete_sequence=gold_palette
     )
@@ -201,13 +348,23 @@ with col2:
         title_font_color="#D4AF37"
     )
 
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(
+        fig2,
+        use_container_width=True
+    )
 
-# ROI Analysis
+
+# ==========================================
+# ROI ANALYSIS
+# ==========================================
+
 st.subheader("📈 ROI Analysis")
 
 fig3 = px.bar(
-    channel_summary.sort_values("ROI", ascending=False),
+    channel_summary.sort_values(
+        "ROI",
+        ascending=False
+    ),
     x="Channel_Used",
     y="ROI",
     text_auto=".2f",
@@ -220,12 +377,20 @@ fig3.update_layout(
     plot_bgcolor="#121212",
     paper_bgcolor="#121212",
     font_color="white",
-    title_font_color="#D4AF37"
+    title_font_color="#D4AF37",
+    xaxis_tickangle=-45
 )
 
-st.plotly_chart(fig3, use_container_width=True)
+st.plotly_chart(
+    fig3,
+    use_container_width=True
+)
 
-# Acquisition Cost
+
+# ==========================================
+# ACQUISITION COST ANALYSIS
+# ==========================================
+
 st.subheader("💸 Acquisition Cost Analysis")
 
 fig4 = px.bar(
@@ -245,17 +410,26 @@ fig4.update_layout(
     plot_bgcolor="#121212",
     paper_bgcolor="#121212",
     font_color="white",
-    title_font_color="#D4AF37"
+    title_font_color="#D4AF37",
+    xaxis_tickangle=-45
 )
 
-st.plotly_chart(fig4, use_container_width=True)
+st.plotly_chart(
+    fig4,
+    use_container_width=True
+)
 
-# Engagement Analysis
+
+# ==========================================
+# ENGAGEMENT ANALYSIS
+# ==========================================
+
 st.subheader("🎯 Engagement Analysis")
 
 col1, col2 = st.columns(2)
 
 with col1:
+
     fig5 = px.bar(
         channel_summary,
         x="Channel_Used",
@@ -270,12 +444,18 @@ with col1:
         plot_bgcolor="#121212",
         paper_bgcolor="#121212",
         font_color="white",
-        title_font_color="#D4AF37"
+        title_font_color="#D4AF37",
+        xaxis_tickangle=-45
     )
 
-    st.plotly_chart(fig5, use_container_width=True)
+    st.plotly_chart(
+        fig5,
+        use_container_width=True
+    )
+
 
 with col2:
+
     fig6 = px.bar(
         channel_summary,
         x="Channel_Used",
@@ -290,16 +470,27 @@ with col2:
         plot_bgcolor="#121212",
         paper_bgcolor="#121212",
         font_color="white",
-        title_font_color="#D4AF37"
+        title_font_color="#D4AF37",
+        xaxis_tickangle=-45
     )
 
-    st.plotly_chart(fig6, use_container_width=True)
+    st.plotly_chart(
+        fig6,
+        use_container_width=True
+    )
 
-# Lead Analysis
+
+# ==========================================
+# LEAD ANALYSIS
+# ==========================================
+
 st.subheader("👥 Lead Analysis")
 
 fig7 = px.bar(
-    channel_summary.sort_values("Leads", ascending=False),
+    channel_summary.sort_values(
+        "Leads",
+        ascending=False
+    ),
     x="Channel_Used",
     y="Leads",
     text_auto=".3s",
@@ -312,14 +503,27 @@ fig7.update_layout(
     plot_bgcolor="#121212",
     paper_bgcolor="#121212",
     font_color="white",
-    title_font_color="#D4AF37"
+    title_font_color="#D4AF37",
+    xaxis_tickangle=-45
 )
 
-st.plotly_chart(fig7, use_container_width=True)
+st.plotly_chart(
+    fig7,
+    use_container_width=True
+)
 
-# Conversion Analysis
+
+# ==========================================
+# CONVERSION ANALYSIS
+# ==========================================
+
+st.subheader("🔄 Conversion Analysis")
+
 fig8 = px.bar(
-    channel_summary.sort_values("Conversions", ascending=False),
+    channel_summary.sort_values(
+        "Conversions",
+        ascending=False
+    ),
     x="Channel_Used",
     y="Conversions",
     text_auto=".3s",
@@ -332,12 +536,22 @@ fig8.update_layout(
     plot_bgcolor="#121212",
     paper_bgcolor="#121212",
     font_color="white",
-    title_font_color="#D4AF37"
+    title_font_color="#D4AF37",
+    xaxis_tickangle=-45
 )
 
-st.plotly_chart(fig8, use_container_width=True)
+st.plotly_chart(
+    fig8,
+    use_container_width=True
+)
 
-# Lead Conversion Rate
+
+# ==========================================
+# LEAD CONVERSION RATE
+# ==========================================
+
+st.subheader("🎯 Lead-to-Conversion Analysis")
+
 fig9 = px.bar(
     channel_summary,
     x="Channel_Used",
@@ -352,12 +566,20 @@ fig9.update_layout(
     plot_bgcolor="#121212",
     paper_bgcolor="#121212",
     font_color="white",
-    title_font_color="#D4AF37"
+    title_font_color="#D4AF37",
+    xaxis_tickangle=-45
 )
 
-st.plotly_chart(fig9, use_container_width=True)
+st.plotly_chart(
+    fig9,
+    use_container_width=True
+)
 
-# Detailed Summary
+
+# ==========================================
+# DETAILED SUMMARY
+# ==========================================
+
 st.subheader("📋 Channel Performance Summary")
 
 st.dataframe(
@@ -373,10 +595,18 @@ st.dataframe(
     use_container_width=True
 )
 
-# Footer
+
+# ==========================================
+# FOOTER
+# ==========================================
+
 st.markdown("---")
 
 st.markdown(
-    "<center style='color:#D4AF37;'>Marketing Analytics | Channel Performance Dashboard</center>",
+    """
+    <center style='color:#D4AF37;'>
+        Marketing Analytics | Channel Performance Dashboard
+    </center>
+    """,
     unsafe_allow_html=True
 )

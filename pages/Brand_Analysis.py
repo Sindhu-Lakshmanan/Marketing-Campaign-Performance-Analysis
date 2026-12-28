@@ -132,7 +132,7 @@ fig1.update_layout(
     font_color="white",
     title_font_color="#D4AF37"
 )
-
+fig1.update_yaxes(autorange=True)
 fig1.update_yaxes(title="Revenue (₹)", range=None)
 st.plotly_chart(fig1, use_container_width=True)
 
@@ -154,7 +154,7 @@ fig2.update_layout(
 )
 
 st.plotly_chart(fig2, use_container_width=True)
-
+fig2.update_yaxes(autorange=True)
 
 # ROI by Brand
 st.subheader("📈 ROI Analysis")
@@ -175,6 +175,9 @@ fig3.update_layout(
     font_color="white",
     title_font_color="#D4AF37"
 )
+fig3.update_yaxes(
+    range=[6000,6200],
+    autorange=False)
 
 st.plotly_chart(fig3, use_container_width=True)
 
@@ -196,6 +199,7 @@ fig4.update_layout(
     font_color="white",
     title_font_color="#D4AF37"
 )
+    
 
 st.plotly_chart(fig4, use_container_width=True)
 
@@ -222,6 +226,9 @@ with col1:
         font_color="white",
         title_font_color="#D4AF37"
     )
+    fig5.update_yaxes(
+    range=[20,22],
+    autorange=False)
 
     st.plotly_chart(fig5, use_container_width=True)
 
@@ -242,6 +249,9 @@ with col2:
         font_color="white",
         title_font_color="#D4AF37"
     )
+    fig6.update_yaxes(
+    range=[52,56],
+    autorange=False)
 
     st.plotly_chart(fig6, use_container_width=True)
 
@@ -268,6 +278,8 @@ fig7.update_layout(
     font_color="white",
     title_font_color="#D4AF37"
 )
+fig7.update_yaxes(range=[55540, 55560],
+    autorange=False)
 
 st.plotly_chart(fig7, use_container_width=True)
 
@@ -289,6 +301,8 @@ fig8.update_layout(
     font_color="white",
     title_font_color="#D4AF37"
 )
+fig8.update_yaxes( range=[99.99,100],
+    autorange=False)
 
 fig8.update_yaxes(title="Profit Percentage (%)")
 st.plotly_chart(fig8, use_container_width=True)
@@ -315,4 +329,3 @@ st.markdown(
     "<center style='color:#D4AF37;'>Marketing Analytics | Brand Performance Dashboard</center>",
     unsafe_allow_html=True
 )
-    

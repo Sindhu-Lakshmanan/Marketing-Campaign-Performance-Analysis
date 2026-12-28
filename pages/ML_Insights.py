@@ -1,9 +1,9 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
 
 st.set_page_config(layout="wide", page_title="Marketing Prediction")
+
 
 # =====================================================
 # BLACK AND GOLD THEME
@@ -12,69 +12,166 @@ st.set_page_config(layout="wide", page_title="Marketing Prediction")
 st.markdown("""
 <style>
 
-/* Main background */
+/* =========================================
+   MAIN BACKGROUND
+========================================= */
+
 .stApp {
-    background-color: #121212;
-    color: #FFFFFF;
+    background-color: #121212 !important;
+    color: #FFFFFF !important;
 }
 
-/* Headings */
+[data-testid="stAppViewContainer"] {
+    background-color: #121212 !important;
+}
+
+/* =========================================
+   HEADINGS
+========================================= */
+
 h1, h2, h3 {
     color: #D4AF37 !important;
 }
 
-/* Sidebar */
-[data-testid="stSidebar"] {
-    background-color: #1E1E1E;
+/* =========================================
+   GENERAL TEXT
+========================================= */
+
+p {
+    color: #FFFFFF !important;
 }
 
-/* Labels */
-label, .stRadio p {
+label {
     color: #F2D58A !important;
 }
 
-/* Input fields */
-[data-baseweb="input"] > div,
+/* =========================================
+   SIDEBAR
+========================================= */
+
+section[data-testid="stSidebar"] {
+    background-color: #1E1E1E !important;
+}
+
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
+    color: #D4AF37 !important;
+}
+
+
+
+/* =========================================
+   SELECTBOX
+========================================= */
+
 [data-baseweb="select"] > div {
     background-color: #242424 !important;
     border: 1px solid #D4AF37 !important;
-    color: white !important;
 }
 
-/* Input text */
-input {
-    color: white !important;
-}
-
-/* Selectbox text */
 [data-baseweb="select"] span {
-    color: white !important;
+    color: #FFFFFF !important;
 }
 
-/* Radio buttons */
+/* Dropdown arrow */
+[data-baseweb="select"] svg {
+    fill: #D4AF37 !important;
+}
+
+/* Dropdown popup */
+[data-baseweb="popover"] {
+    background-color: #242424 !important;
+}
+
+/* Dropdown menu */
+[data-baseweb="menu"] {
+    background-color: #242424 !important;
+}
+
+/* Dropdown options */
+[role="listbox"] {
+    background-color: #242424 !important;
+}
+
+[role="option"] {
+    background-color: #242424 !important;
+    color: #FFFFFF !important;
+}
+
+/* Dropdown option text */
+[role="option"] * {
+    color: #FFFFFF !important;
+}
+
+/* Dropdown hover */
+[role="option"]:hover {
+    background-color: #D4AF37 !important;
+    color: #121212 !important;
+}
+
+[role="option"]:hover * {
+    color: #121212 !important;
+}
+
+/* =========================================
+   RADIO BUTTONS
+========================================= */
+
 [data-testid="stRadio"] label {
     color: #FFFFFF !important;
 }
 
-/* Buttons */
+[data-testid="stRadio"] p {
+    color: #FFFFFF !important;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
 .stButton > button {
-    background-color: #D4AF37;
-    color: #121212;
-    border: 1px solid #D4AF37;
-    border-radius: 8px;
-    font-weight: bold;
-    padding: 8px 22px;
+    background-color: #D4AF37 !important;
+    color: #121212 !important;
+    border: 1px solid #D4AF37 !important;
+    border-radius: 8px !important;
+    font-weight: bold !important;
+    padding: 8px 22px !important;
 }
 
+/* Button text */
+.stButton > button p,
+.stButton > button span,
+.stButton > button div {
+    color: #121212 !important;
+}
+
+/* Button hover */
 .stButton > button:hover {
-    background-color: #F2D58A;
-    color: #121212;
-    border: 1px solid #F2D58A;
+    background-color: #F2D58A !important;
+    border: 1px solid #F2D58A !important;
+    color: #121212 !important;
 }
 
-/* Metrics */
+/* Button text on hover */
+.stButton > button:hover p,
+.stButton > button:hover span {
+    color: #121212 !important;
+}
+
+/* Button focus */
+.stButton > button:focus {
+    background-color: #D4AF37 !important;
+    color: #121212 !important;
+    box-shadow: 0 0 0 2px #F2D58A !important;
+}
+
+/* =========================================
+   METRICS
+========================================= */
+
 [data-testid="stMetric"] {
-    background-color: #242424;
+    background-color: #242424 !important;
     padding: 20px;
     border-radius: 10px;
     border: 1px solid #D4AF37;
@@ -88,50 +185,61 @@ input {
     color: #FFFFFF !important;
 }
 
-/* Success and error messages */
+/* =========================================
+   SUCCESS AND ERROR MESSAGES
+========================================= */
+
 [data-testid="stAlert"] {
     border-radius: 10px;
 }
 
+/* =========================================
+   DIVIDER
+========================================= */
 
-
-
-/* Divider */
 hr {
-    border-color: #D4AF37;
+    border-color: #D4AF37 !important;
 }
-
-/* Sidebar background */
-section[data-testid="stSidebar"] {
-    background-color: #1E1E1E !important;
-}
-
-/* All sidebar text */
-section[data-testid="stSidebar"] * {
-    color: #F2D58A !important;
-}
-
-/* Sidebar headings */
-section[data-testid="stSidebar"] h1,
-section[data-testid="stSidebar"] h2,
-section[data-testid="stSidebar"] h3 {
-    color: #D4AF37 !important;
-}
-
-/* Dropdown selected text */
-section[data-testid="stSidebar"] [data-baseweb="select"] * {
-    color: #FFFFFF !important;
-}
-
-/* Dropdown menu options */
-[role="listbox"] [role="option"] {
-    color: #FFFFFF !important;
+/* Number input box */
+[data-testid="stNumberInput"] div[data-baseweb="input"] {
     background-color: #242424 !important;
+    border: 2px solid #D4AF37 !important;
+    border-radius: 6px !important;
 }
 
+/* Entered numbers */
+[data-testid="stNumberInput"] input {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    background-color: #242424 !important;
+    opacity: 1 !important;
+    font-size: 16px !important;
+}
+
+/* Number input plus and minus buttons */
+[data-testid="stNumberInput"] button {
+    background-color: #D4AF37 !important;
+    color: #121212 !important;
+    border: none !important;
+}
+
+/* Plus and minus icons */
+[data-testid="stNumberInput"] button svg {
+    fill: #121212 !important;
+    stroke: #121212 !important;
+    color: #121212 !important;
+}
+
+/* Button hover */
+[data-testid="stNumberInput"] button:hover {
+    background-color: #F2D58A !important;
+}
+
+/* Input box focus */
+[data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within {
+    border: 2px solid #F2D58A !important;
+}
 </style>
-
-
 """, unsafe_allow_html=True)
 
 
@@ -392,13 +500,7 @@ elif prediction_type == "Profit/Loss Prediction":
 
     with col2:
 
-        acquisition_cost = st.number_input(
-            "Acquisition Cost",
-            min_value=0.0,
-            value=0.0,
-            key="profit_acquisition_cost"
-        )
-
+       
         engagement_score = st.number_input(
             "Engagement Score",
             min_value=0.0,
@@ -488,7 +590,7 @@ elif prediction_type == "Profit/Loss Prediction":
         input_data.loc[0, "Clicks"] = clicks
         input_data.loc[0, "Leads"] = leads
         input_data.loc[0, "Conversions"] = conversions
-        input_data.loc[0, "Acquisition_Cost"] = acquisition_cost
+        
         input_data.loc[0, "Engagement_Score"] = engagement_score
 
         input_data.loc[0, channel] = 1
